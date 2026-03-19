@@ -1,0 +1,25 @@
+# build artifacts
+build/
+*.zip
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# terraform variables
+*.tfvars
+*.tfvars.json
+
+# environment files
+.env
+
+# python cache
+__pycache__/
+*.pyc
+
+# Ignore everything inside generate_summary except code
+lambdas/generate_summary/*
+!lambdas/generate_summary/lambda_function.py
+!lambdas/generate_summary/requirements.txt
