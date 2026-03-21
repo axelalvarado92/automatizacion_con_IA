@@ -52,34 +52,28 @@ resource "aws_iam_role" "pipe_role" {
   
 }
 
-resource "aws_iam_policy" "pipe_policy" {
-  name = "${var.project_name}-${var.environment}-pipe-policy"
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-
-      {
-        Effect = "Allow"
-        Action = [
-          "dynamodb:DescribeStream",
-          "dynamodb:GetRecords",
-          "dynamodb:GetShardIterator",
-          "dynamodb:ListStreams"
-        ]
-        Resource = var.stream_arn
-      },
-
-      {
-        Effect = "Allow"
-        Action = [
-          "states:StartExecution"
-        ]
-        Resource = var.target_arn
-      }
-
+data "aws_iam_policy_document" "pipe_policy_doc" {
+  statement {
+    sid = "AllowDynamoDBStreamAccess"
+    actions = [
+      "dynamodb:DescribeStream",
+      "dynamodb:GetRecords",
+      "dynamodb:GetShardIterator",
+      "dynamodb:ListStreams"
     ]
-  })
+    resources = [var.stream_arn]
+  }
+
+  statement {
+    sid       = "AllowStepFunctionsExecution"
+    actions   = ["states:StartExecution"]
+    resources = [var.target_arn]
+  }
+}
+
+resource "aws_iam_policy" "pipe_policy" {
+  name   = "${var.project_name}-${var.environment}-pipe-policy"
+  policy = data.aws_iam_policy_document.pipe_policy_doc.json
 }
 
 

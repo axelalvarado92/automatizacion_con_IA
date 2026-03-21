@@ -33,28 +33,30 @@ resource "aws_iam_role" "lambda_role" {
   tags = var.tags
 }
 
-resource "aws_iam_policy" "dynamodb_policy" {
-  name = "${var.function_name}-dynamodb-policy"
+data "aws_iam_policy_document" "dynamodb_policy_doc" {
+  
   count = length(var.dynamodb_table_arns) > 0 ? 1 : 0
-  
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect = "Allow"
-        Action = [
-          "dynamodb:GetItem",
-          "dynamodb:PutItem",
-          "dynamodb:UpdateItem",
-          "dynamodb:DeleteItem",
-          "dynamodb:Query",
-          "dynamodb:Scan"
-        ]
-        Resource = var.dynamodb_table_arns
-      },
+
+  statement {
+    sid = "AllowDynamoDBTableOperations"
+    
+    actions = [
+      "dynamodb:GetItem",
+      "dynamodb:PutItem",
+      "dynamodb:UpdateItem",
+      "dynamodb:DeleteItem",
+      "dynamodb:Query",
+      "dynamodb:Scan"
     ]
-  })
-  
+
+    resources = var.dynamodb_table_arns
+  }
+}
+
+resource "aws_iam_policy" "dynamodb_policy" {
+  count = length(var.dynamodb_table_arns) > 0 ? 1 : 0
+  name   = "${var.function_name}-dynamodb-policy"
+  policy = data.aws_iam_policy_document.dynamodb_policy_doc[0].json
 }
 
 resource "aws_iam_role_policy_attachment" "dynamodb_attachment" {
